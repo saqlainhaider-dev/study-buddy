@@ -7,15 +7,19 @@ const api = axios.create({
 
 export const healthCheck = () => api.get("/health");
 
-export const uploadDocument = (file) => {
+export const uploadDocument = (file, courseName, chapter) => {
   const form = new FormData();
   form.append("file", file);
+  form.append("course_name", courseName);
+  form.append("chapter", chapter);
   return api.post("/api/documents/upload", form, {
     headers: { "Content-Type": "multipart/form-data" },
   });
 };
 
 export const listDocuments = () => api.get("/api/documents/");
+
+export const deleteDocument = (docId) => api.delete(`/api/documents/${docId}`);
 
 export const generateAssessment = (data) =>
   api.post("/api/assessments/generate", data);

@@ -1,5 +1,6 @@
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.http import models as qmodels
+from qdrant_client.http.exceptions import UnexpectedResponse
 
 from config import get_settings
 
@@ -25,6 +26,40 @@ class VectorStore:
                     distance=qmodels.Distance.COSINE,
                 ),
             )
+
+    async def delete_by_doc_id(self, doc_id: str) -> None:
+        try:
+            await self.client.delete(
+                collection_name=self.collection,
+                points_selector=qmodels.FilterSelector(
+                    filter=qmodels.Filter(
+                        must=[
+                            qmodels.FieldCondition(
+                                key="doc_id",
+                                match=qmodels.MatchValue(value=doc_id),
+                            )
+                        ]
+                    )
+                ),
+            )
+        except UnexpectedResponse as exc:
+            if exc.status_code != 404:
+                raise
+
+    async def count_by_doc_id(self, doc_id: str) -> int:
+        result = await self.client.count(
+            collection_name=self.collection,
+            count_filter=qmodels.Filter(
+                must=[
+                    qmodels.FieldCondition(
+                        key="doc_id",
+                        match=qmodels.MatchValue(value=doc_id),
+                    )
+                ]
+            ),
+            exact=True,
+        )
+        return result.count
 
     async def health_check(self) -> bool:
         try:

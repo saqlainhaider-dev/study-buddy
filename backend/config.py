@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     app_name: str = "Study Buddy"
     debug: bool = False
     cors_origins: list[str] = ["http://localhost:5173"]
+    uploads_dir: str = "uploads"
+    max_upload_size_mb: int = 50
+    default_user_id: str = "demo"
 
     # PostgreSQL
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/studybuddy"
@@ -17,7 +20,7 @@ class Settings(BaseSettings):
     # Qdrant
     qdrant_host: str = "localhost"
     qdrant_port: int = 6333
-    qdrant_collection: str = "documents"
+    qdrant_collection: str = "studybuddy_docs"
 
     # OpenAI / LLM
     openai_api_key: str = ""
